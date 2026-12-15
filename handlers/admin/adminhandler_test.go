@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -147,10 +148,13 @@ func TestDeleteUser_NotFound(t *testing.T) {
 	defer cleanup()
 
 	rr := httptest.NewRecorder()
-	router.ServeHTTP(rr, authedRequest(http.MethodDelete, "/admin/user/ghost"))
+	router.ServeHTTP(rr, authedRequest(http.MethodDelete, "/admin/user/%3Cscript%3Ealert(1)%3C%2Fscript%3E"))
 
 	if rr.Code != http.StatusNotFound {
 		t.Errorf("expected 404, got %d", rr.Code)
+	}
+	if strings.Contains(rr.Body.String(), "<script>") {
+		t.Errorf("response reflected user-provided markup: %q", rr.Body.String())
 	}
 }
 

@@ -71,10 +71,7 @@ func (a *AdminHandler) deleteUser(w http.ResponseWriter, r *http.Request) {
 	if err := goboarduser.DeleteUser(a.Db, login); err != nil {
 		if uerr, ok := err.(*goboarduser.Error); ok {
 			if uerr.ErrCode == goboarduser.UserDoesNotExistsError {
-				w.WriteHeader(http.StatusNotFound)
-				if _, err := w.Write([]byte(fmt.Sprintf("User %s Not found", login))); err != nil {
-					log.Printf("Error writing response: %v", err)
-				}
+				http.Error(w, "User not found", http.StatusNotFound)
 				return
 			}
 			w.WriteHeader(http.StatusInternalServerError)
