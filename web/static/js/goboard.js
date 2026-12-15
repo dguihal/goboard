@@ -1,4 +1,4 @@
-/* global $, sessionStorage, twemoji, emojiRenderSettings:true, totozServer, maxId:true, firstLoad:true, intervalID:true */
+/* global $, twemoji, emojiRenderSettings:true, totozServer, maxId:true, firstLoad:true, intervalID:true */
 /* exported webuiInit */
 import * as settings from './settings.js'
 
@@ -75,8 +75,8 @@ export function webuiInit () {
     '.post-clock'
   )
 
-  if (sessionStorage.getItem('emojiMode') !== null) {
-    const emojiMode = sessionStorage.getItem('emojiMode')
+  if (window.sessionStorage.getItem('emojiMode') !== null) {
+    const emojiMode = window.sessionStorage.getItem('emojiMode')
     if (emojiMode === 'png') {
       emojiRenderSettings = {
         base: './images/emojis/',
@@ -94,21 +94,21 @@ export function webuiInit () {
   }
 
   $('#emoji-mode').on({
-    change: function (e) {
+    change: function () {
       const emojiMode = $('option:selected', this).attr('value')
       if (emojiMode === 'png') {
         emojiRenderSettings = {
           base: './images/emojis/',
           ext: '.png'
         }
-        sessionStorage.setItem('emojiMode', 'png')
+        window.sessionStorage.setItem('emojiMode', 'png')
       } else if (emojiMode === 'svg') {
         emojiRenderSettings = {
           base: './images/emojis/',
           folder: 'svg',
           ext: '.svg'
         }
-        sessionStorage.setItem('emojiMode', 'svg')
+        window.sessionStorage.setItem('emojiMode', 'svg')
       }
       // ToDo : Recompute pini
     }
@@ -167,7 +167,7 @@ export function webuiInit () {
     '.clock-ref'
   )
 
-  $('#pini').on('mouseenter', '.clock-ref', function (e) {
+  $('#pini').on('mouseenter', '.clock-ref', function () {
     return false
   })
 
@@ -187,13 +187,13 @@ export function webuiInit () {
       }
     }
   })
-    .done(function (data, textStatus, request) {
+    .done(function () {
       $('#backend-api-link').attr(
         'href',
         '../swagger/?url=' + settings.SWAGGER_FILE_NAME
       )
     })
-    .fail(function (jqXHR, textStatus, errorThrown) {
+    .fail(function () {
       $('#backend-api-link').hide()
     })
 
@@ -251,7 +251,7 @@ function login () {
       password: pass
     }
   })
-    .done(function (data, textStatus, request) {
+    .done(function () {
       showSuccess('Login successfull')
       whoami()
     })
@@ -288,7 +288,7 @@ function postMsg () {
     timeout: 300,
     context: $('body')
   })
-    .done(function (data, textStatus, jqXHR) {
+    .done(function () {
       $('#palmi-input').val('')
       // Stop pini refresh
       clearInterval(intervalID)
@@ -296,7 +296,7 @@ function postMsg () {
       // Relaunch pini periodic refresh
       intervalID = setInterval(updatePini, settings.PINI_REFRESH_MS)
     })
-    .fail(function (jqXHR, textStatus, errorThrown) {
+    .fail(function (_jqXHR, textStatus) {
       console.log('Ajax error : ' + textStatus)
     })
 }
@@ -411,7 +411,7 @@ function clockRefHighlight (e) {
 function highlight (queryStr) {
   $('#pini')
     .find(queryStr)
-    .each(function (index) {
+    .each(function () {
       if ($(this).hasClass('clock-ref')) {
         $(this).addClass('highlighted')
       } else {
@@ -420,10 +420,10 @@ function highlight (queryStr) {
     })
 }
 
-function clearHighlight (e) {
+function clearHighlight () {
   $('#pini')
     .find('.highlighted')
-    .each(function (index) {
+    .each(function () {
       $(this).removeClass('highlighted')
     })
     /*
@@ -449,7 +449,7 @@ function updatePini () {
     timeout: 300,
     context: $('body')
   })
-    .done(function (data, textStatus, jqXHR) {
+    .done(function (data) {
       // Nothing to do if there is no data
       if (!data || !data.Posts) {
         return
@@ -522,7 +522,7 @@ function updatePini () {
         firstLoad = false
       }
     })
-    .fail(function (jqXHR, textStatus, errorThrown) {
+    .fail(function (_jqXHR, _textStatus, errorThrown) {
       console.log('Ajax error!' + errorThrown)
     })
 }
@@ -536,7 +536,7 @@ function whoami () {
     timeout: 300,
     context: $('body')
   })
-    .done(function (data, textStatus, jqXHR) {
+    .done(function (data) {
       let str = '<span>Welcome </span>'
       str += '<strong>' + data.Login + '</strong>'
       str += '<span> </span>'
@@ -544,7 +544,7 @@ function whoami () {
       $('#login-welcome-auth').html(str)
       $('#login-form-group').hide()
     })
-    .fail(function (jqXHR, textStatus, errorThrown) {
+    .fail(function () {
       $('#login-welcome-auth').html('<strong>Unauthenticated</strong>')
     })
 }
@@ -626,7 +626,7 @@ function norlogify (message) {
     if (i % 4 === 0) {
       tmp = tmp.replace(
         exp,
-        function (match, date, time, index, dest, offset, string) {
+        function (match, date, time, index, dest) {
           const d = date ? date.replace(/\//g, '_') : ''
           const t = time.replace(/:/g, '_')
           const i = index
