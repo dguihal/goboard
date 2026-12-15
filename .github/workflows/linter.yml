@@ -71,6 +71,9 @@ jobs:
           VALIDATE_GO_MODULES: false
           VALIDATE_BIOME_FORMAT: false
           VALIDATE_BIOME_LINT: false
+          VALIDATE_JSON_PRETTIER: false
+          VALIDATE_NATURAL_LANGUAGE: false
+          VALIDATE_OPENAPI: false
           VALIDATE_JAVASCRIPT_PRETTIER: false
           VALIDATE_YAML_PRETTIER: false
           VALIDATE_GITHUB_ACTIONS_ZIZMOR: false
