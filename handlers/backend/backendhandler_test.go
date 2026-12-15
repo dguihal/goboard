@@ -95,6 +95,28 @@ func TestGetBackend_AfterPost_ReturnsXML(t *testing.T) {
 	}
 }
 
+func TestGetBackend_FullHistoryIncludesLastPostInXML(t *testing.T) {
+	h, router, cleanup := setupTestEnv(t)
+	defer cleanup()
+	h.historySize = 1
+
+	rr := postMessage(t, router, "only post")
+	if rr.Code != http.StatusNoContent {
+		t.Fatalf("POST /post expected 204, got %d: %s", rr.Code, rr.Body.String())
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/backend", nil)
+	rr = httptest.NewRecorder()
+	router.ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /backend expected 200, got %d", rr.Code)
+	}
+	if !strings.Contains(rr.Body.String(), "only post") {
+		t.Errorf("expected full XML history to contain the post, got: %s", rr.Body.String())
+	}
+}
+
 // --- Format negotiation via URL suffix ---
 
 func TestGetBackend_JSONFormat(t *testing.T) {

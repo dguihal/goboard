@@ -130,7 +130,7 @@ func DeleteCookiesForUser(db *bbolt.DB, login string) (err error) {
 	return
 }
 
-// fetchCookieForUser retreive a valid stored cookie for a user (if any in database)
+// fetchCookieForUser retrieves a valid stored cookie for a user (if any in database)
 func fetchCookieForUser(db *bbolt.DB, login string) (cookie http.Cookie, err error) {
 
 	cookie = http.Cookie{}
@@ -187,16 +187,13 @@ func fetchCookieForUser(db *bbolt.DB, login string) (cookie http.Cookie, err err
 // LoginForCookie get the user associated with a cookie
 func LoginForCookie(db *bbolt.DB, cookie *http.Cookie) (login string, err error) {
 	var uc = UserCookie{}
-	login = ""
 
-	if cookie.Name != goboardCookieName || cookie.Expires.Before(time.Now()) {
+	if cookie == nil || cookie.Name != goboardCookieName || cookie.Value == "" {
 		return
 	}
 
 	err = db.View(func(tx *bbolt.Tx) error {
-
 		b := tx.Bucket([]byte(usersCookieBucketName))
-
 		if b == nil {
 			return nil
 		}
@@ -208,19 +205,21 @@ func LoginForCookie(db *bbolt.DB, cookie *http.Cookie) (login string, err error)
 		return nil
 	})
 
-	if len(uc.Login) > 0 {
-		login = uc.Login
-
-		if err == nil && uc.Cookie.Expires.Before(time.Now()) {
-			err = db.Update(func(tx *bbolt.Tx) error {
-				b := tx.Bucket([]byte(usersCookieBucketName))
-				if b == nil {
-					return nil
-				}
-
-				return b.Delete([]byte(cookie.Value))
-			})
-		}
+	if err != nil || uc.Login == "" {
+		return "", err
 	}
-	return
+
+	if uc.Cookie.Expires.Before(time.Now()) {
+		err = db.Update(func(tx *bbolt.Tx) error {
+			b := tx.Bucket([]byte(usersCookieBucketName))
+			if b == nil {
+				return nil
+			}
+
+			return b.Delete([]byte(cookie.Value))
+		})
+		return "", err
+	}
+
+	return uc.Login, nil
 }

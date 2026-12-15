@@ -1,13 +1,13 @@
 .DEFAULT_GOAL := help
 
-.PHONY: all build clean install web_dependencies docker_image validate-go-version test test-backend help
+.PHONY: all build clean install web_dependencies docker_image validate-go-version test test-backend api-smoke help
 
 # Build flags can be overridden from the command line.
 # e.g. make build GOFLAGS="-ldflags=-s"
 GOFLAGS ?= -v
 
 MINIMUM_SUPPORTED_GO_MAJOR_VERSION = 1
-MINIMUM_SUPPORTED_GO_MINOR_VERSION = 14
+MINIMUM_SUPPORTED_GO_MINOR_VERSION = 26
 GO_VERSION_VALIDATION_ERR_MSG = "Golang version is not supported, please update to at least $(MINIMUM_SUPPORTED_GO_MAJOR_VERSION).$(MINIMUM_SUPPORTED_GO_MINOR_VERSION)"
 
 # Check for required executables at parse time.
@@ -48,7 +48,7 @@ clean: ## Clean up build artifacts
 	@if [ -d "web/node_modules" ]; then cd web && $(NPM) run-script clean; fi
 
 web_dependencies: ## Install and build web assets
-	cd web ; $(NPM) install ; $(NPM) run-script build
+	cd web ; $(NPM) ci ; $(NPM) run-script build
 
 docker_image: web_dependencies ## Build the Docker image
 	docker build .
@@ -58,6 +58,9 @@ test: validate-go-version ## Run all Go unit tests
 
 test-backend: validate-go-version ## Run all internal and handler unit tests
 	$(GO) test -v ./internal/... ./handlers/...
+
+api-smoke: ## Run the API smoke test against a running server
+	./scripts/api-smoke.sh
 
 help: ## Show this help message
 	@echo "Usage: make [target]"

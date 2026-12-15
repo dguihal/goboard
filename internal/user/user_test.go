@@ -79,11 +79,11 @@ func TestAuthUser_WrongPassword(t *testing.T) {
 		t.Fatal("expected auth failure, got nil")
 	}
 	uerr, ok := err.(*Error)
-	if !ok || uerr.ErrCode != AuthenticationFailed {
-		// bcrypt may wrap the error differently; ensure it is at minimum non-nil
-		if ok {
-			t.Errorf("expected AuthenticationFailed code, got %d", uerr.ErrCode)
-		}
+	if !ok {
+		t.Fatalf("expected *Error, got %T", err)
+	}
+	if uerr.ErrCode != AuthenticationFailed {
+		t.Errorf("expected AuthenticationFailed code, got %d", uerr.ErrCode)
 	}
 }
 

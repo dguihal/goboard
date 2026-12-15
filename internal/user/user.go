@@ -87,7 +87,7 @@ func AuthUser(db *bbolt.DB, login string, password string) (uerr error) {
 		}
 
 		if v == nil { // User does not exists
-			uerr = &Error{error: fmt.Errorf("authentification failed"), ErrCode: AuthenticationFailed}
+			uerr = &Error{error: fmt.Errorf("authentication failed"), ErrCode: AuthenticationFailed}
 			return uerr
 		}
 		user := User{}
@@ -100,7 +100,7 @@ func AuthUser(db *bbolt.DB, login string, password string) (uerr error) {
 			err := bcrypt.CompareHashAndPassword(user.HashedPassword, []byte(password))
 			if err != nil {
 				uerr = &Error{error: err, ErrCode: AuthenticationFailed}
-				return err
+				return uerr
 			}
 		}
 

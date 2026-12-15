@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -15,9 +15,9 @@ type UserTestEnv struct {
 	DB *bbolt.DB
 }
 
-// setupTestEnv create temporary test env
+// setupTestEnv creates a temporary test environment.
 func setupTestEnv(t *testing.T) (*UserTestEnv, func()) {
-	tmpFile := "test_auth.db"
+	tmpFile := filepath.Join(t.TempDir(), "test_auth.db")
 	db, err := bbolt.Open(tmpFile, 0600, nil)
 	if err != nil {
 		t.Fatalf("Erreur d'ouverture BoltDB : %v", err)
@@ -34,10 +34,9 @@ func setupTestEnv(t *testing.T) (*UserTestEnv, func()) {
 
 	env := &UserTestEnv{DB: db}
 
-	// Fonction de nettoyage
+	// Cleanup function
 	cleanup := func() {
 		db.Close()
-		os.Remove(tmpFile)
 	}
 
 	return env, cleanup
@@ -99,7 +98,7 @@ func TestUserHandlerRegisterLogin(t *testing.T) {
 	userHandler.ServeHTTP(loginRes, loginReq)
 
 	if loginRes.Code != http.StatusOK {
-		t.Fatalf("Authentification failed: %d - %s", loginRes.Code, loginRes.Body.String())
+		t.Fatalf("Authentication failed: %d - %s", loginRes.Code, loginRes.Body.String())
 	}
 
 	// Check cookie in response
@@ -124,4 +123,29 @@ func TestUserHandlerRegisterLogin(t *testing.T) {
 		t.Errorf("Cookie 'goboard_id' not found")
 	}
 
+}
+
+func TestUserHandlerWrongPasswordIsUnauthorized(t *testing.T) {
+	env, cleanup := setupTestEnv(t)
+	defer cleanup()
+
+	userHandler := NewUserHandler(30)
+	userHandler.Db = env.DB
+
+	form := url.Values{}
+	form.Set("login", "alice")
+	form.Set("password", "secure123")
+	addReq := httptest.NewRequest(http.MethodPost, "/user/add", strings.NewReader(form.Encode()))
+	addReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	userHandler.ServeHTTP(httptest.NewRecorder(), addReq)
+
+	form.Set("password", "wrong")
+	loginReq := httptest.NewRequest(http.MethodPost, "/user/login", strings.NewReader(form.Encode()))
+	loginReq.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	loginRes := httptest.NewRecorder()
+	userHandler.ServeHTTP(loginRes, loginReq)
+
+	if loginRes.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401, got %d: %s", loginRes.Code, loginRes.Body.String())
+	}
 }

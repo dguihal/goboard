@@ -84,7 +84,7 @@ paths:
           in: "header"
           required: false
           type: "string"
-          description: "Authentification cookie."
+          description: "Authentication cookie."
         - name: "message"
           in: "formData"
           required: true

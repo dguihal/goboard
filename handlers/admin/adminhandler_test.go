@@ -142,6 +142,18 @@ func TestDeleteUser_Success(t *testing.T) {
 	}
 }
 
+func TestDeleteUser_NotFound(t *testing.T) {
+	_, router, cleanup := setupTestEnv(t)
+	defer cleanup()
+
+	rr := httptest.NewRecorder()
+	router.ServeHTTP(rr, authedRequest(http.MethodDelete, "/admin/user/ghost"))
+
+	if rr.Code != http.StatusNotFound {
+		t.Errorf("expected 404, got %d", rr.Code)
+	}
+}
+
 // --- DELETE /admin/post/{id} ---
 
 func TestDeletePost_Success(t *testing.T) {

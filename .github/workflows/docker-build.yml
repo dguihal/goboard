@@ -27,8 +27,15 @@ jobs:
 
       - name: Get Node.js
         uses: actions/setup-node@v5
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      - run: npm install
+      - run: npm ci
+        working-directory: web
+
+      - run: npm run lint
         working-directory: web
 
       - run: npm run-script build

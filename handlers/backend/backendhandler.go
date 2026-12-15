@@ -277,16 +277,17 @@ func postsToXML(posts []goboardbackend.Post, backendLocation string) []byte {
 		b.Site = "http://localhost"
 	}
 
-	var i int
-	var p goboardbackend.Post
-	for i, p = range posts {
+	postCount := 0
+	for i := range posts {
+		p := &posts[i]
 		if p.ID == 0 {
 			break
 		}
-		posts[i].RawMessage = "" // Don't print rawData field
+		p.RawMessage = "" // Don't print rawData field
+		postCount++
 	}
 
-	b.Posts = posts[:i]
+	b.Posts = posts[:postCount]
 
 	s, err := xml.Marshal(b)
 	if err != nil {

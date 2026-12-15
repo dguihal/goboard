@@ -39,7 +39,7 @@ func (pt PostTime) MarshalText() (result []byte, err error) {
 	return []byte(timeS), nil
 }
 
-// Board represents the base struture for a board backend
+// Board represents the base structure for a board backend
 type Board struct {
 	XMLName xml.Name `xml:"board" json:"-"`
 	Site    string   `xml:"site,attr" json:"site"`

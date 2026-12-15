@@ -109,7 +109,7 @@ func setupSwagger(r *mux.Router, templateHandler *template.TemplateHandler, swag
 	}
 	// Sanity checks before enabling swagger capability
 	realPath := os.ExpandEnv(swaggerPath)
-	if fi, err := os.Stat(realPath); os.IsNotExist(err) || !fi.IsDir() {
+	if fi, err := os.Stat(realPath); err != nil || !fi.IsDir() {
 		log.Println(realPath, "Not found or not a directory: Disabling swagger capabilities")
 	} else if _, err := os.Stat(strings.Join([]string{realPath, "/index.html"}, "")); os.IsNotExist(err) {
 		log.Println(strings.Join([]string{realPath, "/index.html"}, ""), "Not found: Disabling swagger capabilities")
@@ -128,7 +128,7 @@ func setupWebui(r *mux.Router, templateHandler *template.TemplateHandler, webuiP
 	}
 	// Sanity checks before enabling webui capability
 	realPath := os.ExpandEnv(webuiPath)
-	if fi, err := os.Stat(realPath); os.IsNotExist(err) || !fi.IsDir() {
+	if fi, err := os.Stat(realPath); err != nil || !fi.IsDir() {
 		log.Println(realPath, "Not found or not a directory: Disabling webui capabilities")
 	} else if _, err := os.Stat(strings.Join([]string{realPath, "/index.html"}, "")); os.IsNotExist(err) {
 		log.Println(strings.Join([]string{realPath, "/index.html"}, ""), "Not found: Disabling webui capabilities")

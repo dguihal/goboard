@@ -89,6 +89,25 @@ func TestLoginForCookie_Valid(t *testing.T) {
 	}
 }
 
+func TestLoginForCookie_RequestCookieHasNoExpiry(t *testing.T) {
+	db, cleanup := setupTestDB(t)
+	defer cleanup()
+
+	stored, err := ForUser(db, "alice", 7)
+	if err != nil {
+		t.Fatalf("ForUser failed: %v", err)
+	}
+	requestCookie := &http.Cookie{Name: stored.Name, Value: stored.Value}
+
+	login, err := LoginForCookie(db, requestCookie)
+	if err != nil {
+		t.Fatalf("LoginForCookie failed: %v", err)
+	}
+	if login != "alice" {
+		t.Errorf("expected login 'alice', got %q", login)
+	}
+}
+
 func TestLoginForCookie_WrongName(t *testing.T) {
 	db, cleanup := setupTestDB(t)
 	defer cleanup()
@@ -109,13 +128,12 @@ func TestLoginForCookie_Expired(t *testing.T) {
 	db, cleanup := setupTestDB(t)
 	defer cleanup()
 
-	cookie := &http.Cookie{
-		Name:    goboardCookieName,
-		Value:   "somevalue",
-		Expires: time.Now().Add(-24 * time.Hour), // expired
+	cookie, err := createAndStoreCookie(db, "alice", -1)
+	if err != nil {
+		t.Fatalf("createAndStoreCookie failed: %v", err)
 	}
 
-	login, _ := LoginForCookie(db, cookie)
+	login, _ := LoginForCookie(db, &cookie)
 	if login != "" {
 		t.Errorf("expected empty login for expired cookie, got %q", login)
 	}

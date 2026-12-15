@@ -79,9 +79,11 @@ func (a *AdminHandler) deleteUser(w http.ResponseWriter, r *http.Request) {
 			}
 			w.WriteHeader(http.StatusInternalServerError)
 			fmt.Println(err.Error())
+			return
 		} else {
 			w.WriteHeader(http.StatusInternalServerError)
 			fmt.Println(err.Error())
+			return
 		}
 	}
 
