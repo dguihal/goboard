@@ -1,0 +1,22 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true
+  },
+  "extends": "eslint:recommended",
+  "globals": {
+    "$": "readonly",
+    "emojiRenderSettings": "writable",
+    "firstLoad": "writable",
+    "intervalID": "writable",
+    "maxId": "writable",
+    "totozServer": "readonly",
+    "twemoji": "readonly"
+  },
+  "parserOptions": {
+    "sourceType": "module"
+  },
+  "rules": {
+    "no-redeclare": "off"
+  }
+}

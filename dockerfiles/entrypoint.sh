@@ -1,8 +1,6 @@
 #!/bin/sh -x
 set -e
 
-env
-
 echo "Generating conf"
 
 if [ -n "${MAX_HISTORY_SIZE}" ]; then
@@ -33,8 +31,6 @@ if [ -n "${GOBOARD_ACCESSLOG_FILE}" ]; then
 else
 	sed -i -e "/^AccessLogFile/d" "${GOBOARD_CONFIG_FILE}" # Will write to stdout then
 fi
-
-cat "${GOBOARD_CONFIG_FILE}"
 
 echo "Starting Goboard"
 ls -l /goboard

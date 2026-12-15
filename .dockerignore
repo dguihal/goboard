@@ -1,0 +1,8 @@
+.git
+.github
+.vscode
+*.db
+*.log
+goboard
+web/bower_components
+web/node_modules

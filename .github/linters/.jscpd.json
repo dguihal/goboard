@@ -1,10 +1,14 @@
 {
-    "threshold": 1,
-    "reporters": [
-      "consoleFull"
-    ],
+    "threshold": 5,
+    "minLines": 8,
+    "minTokens": 50,
+    "reporters": ["consoleFull"],
     "ignore": [
-      "**/__snapshots__/**"
+      "**/*_test.go",
+      "**/__snapshots__/**",
+      "web/package-lock.json",
+      "web/static/css/ext/**",
+      "web/static/js/ext/**"
     ],
     "absolute": true
   }

@@ -6,13 +6,29 @@
 
 ### Build
 
-`export GOPATH=~/go`
+Go 1.26 and Node.js 24.19 are the supported build toolchains.
 
-`go get github.com/dguihal/goboard`
+```sh
+git clone https://github.com/dguihal/goboard
+cd goboard
+make
+```
 
-`cd $GOPATH/src/github.com/dguihal/goboard`
+Run the Go unit and functional tests with:
 
-`go build`
+```sh
+make test
+```
+
+With a server running, exercise the API end to end with:
+
+```sh
+make api-smoke
+```
+
+The smoke test accepts `BASE_URL`, `TEST_USER`, `TEST_PASSWORD`, `TEST_MESSAGE`
+and `ADMIN_TOKEN`. When `ADMIN_TOKEN` is provided, the temporary test user is
+deleted automatically.
 
 ### Configure
 
@@ -38,7 +54,7 @@ Create a data volume (To store db data)
 `docker volume create goboard_data`
 
 Run (Beware of your ADMIN_TOKEN : It's the key to protect your admin rights)
-`docker run -p 8080:8080 -v goboard_data:/data -e ADMIN_TOKEN=somekindofverylongstring -e GoBoardDBPath=/data goboard`
+`docker run -p 8080:8080 -v goboard_data:/var/lib/goboard -e ADMIN_TOKEN=somekindofverylongstring goboard`
 
 #### With data inside the docker instance (Beware : Destroying your image destroys data)
 
