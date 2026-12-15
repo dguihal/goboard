@@ -2,7 +2,9 @@
 /* exported webuiInit */
 import * as settings from './settings.js'
 
-$(document).ready(function() {webuiInit();})
+$(document).ready(function () {
+  webuiInit()
+})
 
 function showSuccess (msg) {
   $('#success-alert').html(msg)
@@ -435,13 +437,13 @@ function clearHighlight (e) {
 
 function updatePini () {
   let url = settings.BACKEND_URL
-  if (url.indexOf('%i')) {
+  if (url.indexOf('%i') !== -1) {
     url = url.replace('%i', maxId.toString())
   }
 
   $.ajax({
     method: 'GET',
-    url: url,
+    url,
     // type of data we are expecting in return:
     dataType: 'json',
     timeout: 300,
@@ -629,13 +631,13 @@ function norlogify (message) {
           const t = time.replace(/:/g, '_')
           const i = index
             ? index.replace(/[¹²³^]/, function (m) {
-                return {
-                  '^': '',
-                  '¹': '1',
-                  '²': '2',
-                  '³': '3'
-                }[m]
-              })
+              return {
+                '^': '',
+                '¹': '1',
+                '²': '2',
+                '³': '3'
+              }[m]
+            })
             : ''
 
           return (
